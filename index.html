@@ -1,0 +1,2241 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#1B365D" />
+  <title>부게열주 성경읽기</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  <style>
+    :root {
+      --navy: #1B365D;
+      --navy-dark: #132744;
+      --navy-mid: #2E5077;
+      --navy-soft: #E8EEF5;
+      --bg: #F5F7FA;
+      --card: #FFFFFF;
+      --border: #E2E8F0;
+      --text: #1E293B;
+      --muted: #64748B;
+      --gold: #C9A227;
+      --gold-soft: #FBF5E1;
+      --danger: #B91C1C;
+      --danger-soft: #FEE2E2;
+      --success: #0F766E;
+      --radius: 14px;
+      --shadow: 0 2px 10px rgba(27, 54, 93, 0.06);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0;
+      background: #E9EEF4;
+      color: var(--text);
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 480px;
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--bg);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 30px rgba(27, 54, 93, 0.08);
+    }
+
+    .hidden { display: none !important; }
+
+    /* Header */
+    .app-header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: var(--navy); color: #fff;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-size: 16px; font-weight: 700; color: var(--navy); letter-spacing: -0.02em; }
+    .brand-sub { font-size: 11px; color: var(--muted); }
+    .header-actions { display: flex; align-items: center; gap: 6px; }
+    .sync-pill {
+      font-size: 11px; padding: 3px 8px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy); font-weight: 600;
+    }
+    .sync-pill.saving { background: var(--gold-soft); color: #8A6B0E; }
+    .sync-pill.error { background: var(--danger-soft); color: var(--danger); }
+    .icon-btn {
+      width: 36px; height: 36px; border: 1px solid var(--border);
+      border-radius: 10px; background: var(--card); color: var(--navy);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+    }
+    .icon-btn:active { background: var(--navy-soft); }
+
+    /* Main Content */
+    .main-content { flex: 1; padding: 14px 14px 86px; }
+
+    /* Cards & Notice */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px;
+      margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .notice-bar {
+      background: var(--navy-soft);
+      border: 1px solid #D1DCE9;
+      color: var(--navy);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .notice-badge {
+      background: var(--navy); color: #fff;
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Summary Card */
+    .summary-card {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: #fff; border: none;
+      padding: 18px 16px;
+    }
+    .summary-top {
+      display: flex; justify-content: space-between; align-items: flex-start; gap: 8px;
+      margin-bottom: 12px;
+    }
+    .summary-greeting { font-size: 12.5px; opacity: 0.9; }
+    .summary-greeting strong { font-weight: 700; }
+    .private-chip {
+      font-size: 10.5px; padding: 2px 7px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); color: #fff; white-space: nowrap;
+    }
+    .summary-metric { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
+    .summary-count { font-size: 24px; font-weight: 800; letter-spacing: -0.02em; }
+    .summary-count span { font-size: 14px; font-weight: 500; opacity: 0.85; }
+    .summary-pct { font-size: 22px; font-weight: 800; color: #F4D87A; }
+    .progress-track {
+      width: 100%; height: 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22); overflow: hidden; margin-bottom: 10px;
+    }
+    .progress-fill {
+      height: 100%; border-radius: 999px;
+      background: linear-gradient(90deg, #E2BE4C, #F6DD86);
+      transition: width 0.25s ease;
+    }
+    .summary-split {
+      display: flex; justify-content: space-between; font-size: 12px; opacity: 0.92;
+      gap: 8px;
+    }
+    .complete-banner {
+      margin-top: 12px; padding: 9px 12px; border-radius: 10px;
+      background: rgba(201, 162, 39, 0.24); border: 1px solid rgba(244, 216, 122, 0.6);
+      font-size: 12.5px; font-weight: 700; color: #FFF7D6; text-align: center;
+    }
+
+    /* Quick Actions */
+    .quick-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 12px; }
+    .quick-btn {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 12px;
+      text-align: left; cursor: pointer; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .quick-btn:active { background: var(--navy-soft); }
+    .quick-label { font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 4px; }
+    .quick-value { font-size: 13px; font-weight: 700; color: var(--navy); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    /* Buttons & Inputs */
+    .btn {
+      border: none; border-radius: 10px; padding: 11px 14px;
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      font-family: inherit;
+    }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: var(--navy); color: #fff; }
+    .btn-primary:active { background: var(--navy-dark); }
+    .btn-outline { background: var(--card); color: var(--navy); border: 1px solid var(--navy); }
+    .btn-soft { background: var(--navy-soft); color: var(--navy); }
+    .btn-gold { background: var(--gold); color: #fff; }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); }
+    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 8px; }
+    .btn-full { width: 100%; }
+
+    .input, .textarea, .select {
+      width: 100%; border: 1px solid var(--border); border-radius: 10px;
+      padding: 10px 12px; font-size: 14px; font-family: inherit;
+      background: #fff; color: var(--text); outline: none;
+    }
+    .input:focus, .textarea:focus, .select:focus {
+      border-color: var(--navy-mid); box-shadow: 0 0 0 3px rgba(46, 80, 119, 0.12);
+    }
+    .textarea { resize: vertical; min-height: 82px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--navy); margin-bottom: 5px; }
+    .field-hint { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+
+    /* Segment Tabs */
+    .seg-tabs {
+      display: grid; grid-template-columns: 1fr 1fr;
+      background: var(--navy-soft); border-radius: 10px; padding: 3px;
+      margin-bottom: 10px;
+    }
+    .seg-tabs.three { grid-template-columns: 1fr 1fr 1fr; }
+    .seg-tab {
+      border: none; background: transparent; padding: 8px 6px;
+      font-size: 13px; font-weight: 600; color: var(--muted);
+      border-radius: 8px; cursor: pointer; font-family: inherit;
+    }
+    .seg-tab.active {
+      background: var(--card); color: var(--navy);
+      box-shadow: 0 1px 4px rgba(27, 54, 93, 0.12);
+    }
+
+    /* Book List */
+    .book-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px; overflow: hidden;
+    }
+    .book-card.done { border-color: #DFC879; }
+    .book-header {
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; gap: 10px;
+    }
+    .book-header:active { background: #F8FAFC; }
+    .book-info { flex: 1; min-width: 0; }
+    .book-title-row { display: flex; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .book-name { font-size: 14.5px; font-weight: 700; color: var(--text); }
+    .done-badge {
+      font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 999px;
+      background: var(--gold-soft); color: #8A6B0E; border: 1px solid #E8D289;
+    }
+    .mini-track { height: 5px; background: var(--navy-soft); border-radius: 999px; overflow: hidden; }
+    .mini-fill { height: 100%; background: var(--navy); border-radius: 999px; transition: width 0.2s; }
+    .book-card.done .mini-fill { background: var(--gold); }
+    .book-stat { font-size: 12px; font-weight: 600; color: var(--navy-mid); white-space: nowrap; }
+    .chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+    .book-card.open .chevron { transform: rotate(180deg); }
+
+    .book-body {
+      padding: 0 12px 12px; border-top: 1px solid #F1F5F9;
+      background: #FAFBFD;
+    }
+    .book-tools {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      padding: 10px 0 8px; flex-wrap: wrap;
+    }
+    .range-group { display: flex; align-items: center; gap: 4px; }
+    .range-input {
+      width: 50px; padding: 5px 6px; font-size: 12px; text-align: center;
+      border: 1px solid var(--border); border-radius: 7px; background: #fff;
+    }
+    .ch-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+    }
+    .ch-btn {
+      height: 36px; border-radius: 8px; border: 1px solid var(--border);
+      background: #fff; color: var(--text); font-size: 12.5px; font-weight: 600;
+      cursor: pointer; font-family: inherit;
+    }
+    .ch-btn.checked {
+      background: var(--navy); border-color: var(--navy); color: #fff;
+    }
+    .ch-btn:active { transform: scale(0.95); }
+
+    /* Calendar */
+    .cal-header {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+    }
+    .cal-title { font-size: 15px; font-weight: 700; color: var(--navy); }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; text-align: center; }
+    .cal-dow { font-size: 11px; font-weight: 600; color: var(--muted); padding: 4px 0; }
+    .cal-day {
+      aspect-ratio: 1; border-radius: 10px; border: 1px solid transparent;
+      background: transparent; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 12.5px; font-weight: 500; color: var(--text); font-family: inherit;
+    }
+    .cal-day.other { opacity: 0.25; cursor: default; }
+    .cal-day.today { border-color: var(--navy-mid); font-weight: 700; color: var(--navy); }
+    .cal-day.selected { background: var(--navy); color: #fff; font-weight: 700; }
+    .cal-dots { display: flex; gap: 3px; height: 5px; }
+    .dot { width: 5px; height: 5px; border-radius: 50%; }
+    .dot-read { background: var(--navy); }
+    .dot-dev { background: var(--gold); }
+    .cal-day.selected .dot-read { background: #fff; }
+    .cal-day.selected .dot-dev { background: #F6DD86; }
+    .cal-legend {
+      display: flex; gap: 12px; justify-content: flex-end; font-size: 11px; color: var(--muted);
+      margin-top: 8px;
+    }
+    .legend-item { display: flex; align-items: center; gap: 4px; }
+
+    /* Devotion Cards */
+    .public-badge {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy);
+    }
+    .dev-item {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 10px; background: #fff;
+    }
+    .dev-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 6px; gap: 8px;
+    }
+    .dev-author { font-size: 13px; font-weight: 700; color: var(--navy); }
+    .dev-date { font-size: 11.5px; color: var(--muted); }
+    .dev-ref {
+      display: inline-block; font-size: 11px; font-weight: 600;
+      padding: 2px 7px; border-radius: 6px;
+      background: var(--gold-soft); color: #8A6B0E; margin-bottom: 6px;
+    }
+    .dev-body { font-size: 13.5px; color: var(--text); white-space: pre-wrap; word-break: break-word; margin-bottom: 10px; }
+    .dev-footer { display: flex; justify-content: space-between; align-items: center; }
+    .amen-btn {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; gap: 4px; font-family: inherit;
+    }
+    .amen-btn.active { background: var(--navy); border-color: var(--navy); color: #fff; }
+    .dev-actions { display: flex; gap: 6px; }
+
+    /* Ranking */
+    .my-rank-card {
+      background: var(--navy-soft); border: 1px solid #C8D6E6;
+      border-radius: 12px; padding: 12px 14px; margin-bottom: 12px;
+      display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    }
+    .rank-row {
+      display: flex; align-items: center; gap: 10px;
+      padding: 11px 12px; border: 1px solid var(--border);
+      border-radius: 12px; margin-bottom: 8px; background: #fff;
+    }
+    .rank-row.me { border-color: var(--navy); background: #F4F7FB; }
+    .rank-num {
+      width: 34px; text-align: center; font-size: 14px; font-weight: 800; color: var(--navy);
+      flex-shrink: 0;
+    }
+    .medal {
+      width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; align-items: center; justify-content: center;
+      font-size: 12px; font-weight: 800; color: #fff;
+    }
+    .medal-1 { background: #C9A227; }
+    .medal-2 { background: #8A99A8; }
+    .medal-3 { background: #B0764B; }
+    .rank-main { flex: 1; min-width: 0; }
+    .rank-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; margin-bottom: 4px; }
+    .rank-nick { font-size: 14px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .rank-stat { font-size: 12px; font-weight: 700; color: var(--navy); white-space: nowrap; }
+
+    /* Admin */
+    .kpi-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 12px; }
+    .kpi-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 11px 8px; text-align: center;
+    }
+    .kpi-label { font-size: 11px; color: var(--muted); }
+    .kpi-val { font-size: 18px; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .member-row {
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 12px; margin-bottom: 8px; background: #fff;
+    }
+    .member-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; margin-bottom: 6px; }
+    .role-badge {
+      font-size: 10.5px; font-weight: 700; padding: 2px 6px; border-radius: 5px;
+      background: var(--navy-soft); color: var(--navy);
+    }
+    .role-badge.admin { background: var(--navy); color: #fff; }
+    .role-badge.subadmin { background: var(--gold-soft); color: #8A6B0E; border: 1px solid #E8D289; }
+    .member-meta { font-size: 12px; color: var(--muted); margin-bottom: 8px; }
+    .member-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 480px; z-index: 25;
+      background: var(--card); border-top: 1px solid var(--border);
+      display: flex; padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      flex: 1; border: none; background: transparent;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 6px 2px; border-radius: 10px;
+      font-size: 11px; font-weight: 600; color: var(--muted);
+      cursor: pointer; font-family: inherit;
+    }
+    .nav-btn.active { color: var(--navy); background: var(--navy-soft); }
+
+    /* Auth Screen */
+    .auth-screen {
+      min-height: 100vh; padding: 28px 18px;
+      display: flex; flex-direction: column; justify-content: center;
+      background: linear-gradient(180deg, var(--navy) 0%, var(--navy) 210px, var(--bg) 210px, var(--bg) 100%);
+    }
+    .auth-hero { color: #fff; text-align: center; margin-bottom: 20px; }
+    .auth-logo {
+      width: 54px; height: 54px; border-radius: 16px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.28);
+      margin: 0 auto 10px; display: flex; align-items: center; justify-content: center;
+    }
+    .auth-hero h1 { margin: 0 0 4px; font-size: 22px; font-weight: 800; letter-spacing: -0.02em; }
+    .auth-hero p { margin: 0; font-size: 13px; opacity: 0.88; }
+    .auth-card {
+      background: #fff; border-radius: 18px; padding: 20px 18px;
+      border: 1px solid var(--border); box-shadow: 0 8px 28px rgba(27, 54, 93, 0.12);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 50;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto;
+      background: #fff; border-radius: 20px 20px 0 0;
+      padding: 18px 16px calc(20px + env(safe-area-inset-bottom));
+    }
+    .modal-head {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 14px;
+    }
+    .modal-title { font-size: 16px; font-weight: 700; color: var(--navy); }
+
+    /* Toast & Empty */
+    .toast {
+      position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+      z-index: 60; background: var(--navy-dark); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2); white-space: nowrap;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s;
+    }
+    .toast.show { opacity: 1; }
+    .empty-state {
+      text-align: center; padding: 26px 14px; color: var(--muted); font-size: 13px;
+    }
+    .err-text { color: var(--danger); font-size: 12.5px; margin-bottom: 10px; font-weight: 600; }
+    .section-title {
+      font-size: 14px; font-weight: 700; color: var(--navy);
+      margin: 0 0 10px; display: flex; align-items: center; justify-content: space-between;
+    }
+    .loading-screen {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; gap: 10px; color: var(--navy);
+      font-weight: 600;
+    }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 50%;
+      border: 3px solid var(--navy-soft); border-top-color: var(--navy);
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Loading -->
+    <div id="loadingScreen" class="loading-screen">
+      <div class="spinner"></div>
+      <div>부게열주 성경읽기 불러오는 중...</div>
+    </div>
+
+    <!-- Setup Guide -->
+    <div id="setupScreen" class="auth-screen hidden">
+      <div class="auth-hero">
+        <h1>부게열주 성경읽기</h1>
+        <p>Firebase 연결 설정이 필요합니다</p>
+      </div>
+      <div class="auth-card">
+        <div class="section-title">설정 방법</div>
+        <p style="font-size:13px; color:var(--text); margin-top:0;">
+          <code>index.html</code> 상단의 <strong>firebaseConfig</strong> 항목에 Firebase 콘솔에서 발급받은
+          <code>apiKey</code>, <code>authDomain</code>, <code>projectId</code>, <code>storageBucket</code>,
+          <code>messagingSenderId</code>, <code>appId</code> 값을 붙여넣은 뒤 다시 열어주세요.
+        </p>
+      </div>
+    </div>
+
+    <!-- Auth Screen -->
+    <div id="authScreen" class="auth-screen hidden">
+      <div class="auth-hero">
+        <div class="auth-logo">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+            <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+            <path d="M12 6v6"></path>
+            <path d="M9.5 8.5h5"></path>
+          </svg>
+        </div>
+        <h1>부게열주 성경읽기</h1>
+        <p>개역한글판 66권 · 1,189장 · 1독 완독 챌린지</p>
+      </div>
+      <div class="auth-card">
+        <div class="seg-tabs">
+          <button type="button" class="seg-tab active" data-auth-mode="login">기존 참여자 로그인</button>
+          <button type="button" class="seg-tab" data-auth-mode="signup">처음 참여하기</button>
+        </div>
+
+        <form id="authForm">
+          <div id="realNameField" class="field hidden">
+            <label for="authRealName">실명 (비공개)</label>
+            <input id="authRealName" class="input" type="text" maxlength="20" placeholder="예: 홍길동" autocomplete="name" />
+            <div class="field-hint">실명은 본인과 관리자·부관리자만 확인할 수 있으며 랭킹에 표시되지 않습니다.</div>
+          </div>
+
+          <div class="field">
+            <label for="authNickname">닉네임 (랭킹 공개용)</label>
+            <input id="authNickname" class="input" type="text" maxlength="12" placeholder="한글·영문·숫자 2~12자" required autocomplete="username" />
+            <div class="field-hint">랭킹과 묵상 나눔에 표시되는 이름입니다. (공백·특수문자 제외)</div>
+          </div>
+
+          <div class="field">
+            <label for="authPin">4자리 PIN 번호</label>
+            <input id="authPin" class="input" type="password" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="숫자 4자리" required autocomplete="current-password" />
+            <div class="field-hint">다른 기기에서 접속할 때 본인 확인용으로 사용됩니다.</div>
+          </div>
+
+          <div id="authError" class="err-text hidden"></div>
+
+          <button id="authSubmitBtn" type="submit" class="btn btn-primary btn-full">로그인</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Main App -->
+    <div id="mainApp" class="hidden" style="display:flex; flex-direction:column; flex:1;">
+      <header class="app-header">
+        <div class="brand">
+          <div class="brand-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"></path>
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"></path>
+              <path d="M12 6.5v5.5"></path>
+              <path d="M9.8 8.8h4.4"></path>
+            </svg>
+          </div>
+          <div>
+            <div class="brand-title">부게열주 성경읽기</div>
+            <div class="brand-sub" id="headerPeriod">개역한글판 · 1독 완독 표</div>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span id="syncPill" class="sync-pill">연결됨</span>
+          <button id="settingsBtn" type="button" class="icon-btn" aria-label="내 정보">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <main class="main-content">
+        <!-- Read Tab -->
+        <section id="tab-read">
+          <div id="noticeBar" class="notice-bar hidden">
+            <span class="notice-badge">공지</span>
+            <span id="noticeText"></span>
+          </div>
+
+          <div class="card summary-card">
+            <div class="summary-top">
+              <div class="summary-greeting">반갑습니다, <strong id="summaryNick">-</strong>님</div>
+              <span class="private-chip">실명 비공개</span>
+            </div>
+            <div class="summary-metric">
+              <div class="summary-count"><span id="summaryTotal">0</span> <span>/ 1,189장</span></div>
+              <div class="summary-pct" id="summaryPct">0.0%</div>
+            </div>
+            <div class="progress-track">
+              <div id="summaryBar" class="progress-fill" style="width:0%"></div>
+            </div>
+            <div class="summary-split">
+              <span id="summaryOT">구약 0 / 929장 (0.0%)</span>
+              <span id="summaryNT">신약 0 / 260장 (0.0%)</span>
+            </div>
+            <div id="completeBanner" class="complete-banner hidden">
+              1독 완독을 축하합니다! 달성 일시가 기록되었습니다.
+            </div>
+          </div>
+
+          <div class="quick-row">
+            <button id="continueBtn" type="button" class="quick-btn">
+              <span class="quick-label">이어 읽기</span>
+              <span id="continueLabel" class="quick-value">창세기 1장부터</span>
+            </button>
+            <button id="quickDevotionBtn" type="button" class="quick-btn">
+              <span class="quick-label">오늘 묵상 나눔 · 전체공개</span>
+              <span class="quick-value">은혜 코멘트 쓰기</span>
+            </button>
+          </div>
+
+          <div class="seg-tabs">
+            <button type="button" class="seg-tab active" data-testament="OT">구약 (39권)</button>
+            <button type="button" class="seg-tab" data-testament="NT">신약 (27권)</button>
+          </div>
+
+          <div class="field" style="margin-bottom:10px;">
+            <input id="bookSearch" class="input" type="search" placeholder="성경 권 이름 검색 (예: 창세기, 시편, 로마서)" />
+          </div>
+
+          <div id="bookList"></div>
+        </section>
+
+        <!-- Devotion & Calendar Tab -->
+        <section id="tab-devotion" class="hidden">
+          <div class="card">
+            <div class="cal-header">
+              <button id="calPrevBtn" type="button" class="btn btn-soft btn-sm">이전 달</button>
+              <div id="calTitle" class="cal-title">2026년 12월</div>
+              <button id="calNextBtn" type="button" class="btn btn-soft btn-sm">다음 달</button>
+            </div>
+            <div class="cal-grid" id="calDow">
+              <div class="cal-dow" style="color:#B91C1C;">일</div>
+              <div class="cal-dow">월</div><div class="cal-dow">화</div>
+              <div class="cal-dow">수</div><div class="cal-dow">목</div>
+              <div class="cal-dow">금</div><div class="cal-dow" style="color:#1D4ED8;">토</div>
+            </div>
+            <div class="cal-grid" id="calDays"></div>
+            <div class="cal-legend">
+              <span class="legend-item"><span class="dot dot-read"></span>내가 읽은 날</span>
+              <span class="legend-item"><span class="dot dot-dev"></span>묵상 나눔 있는 날</span>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span id="selectedDateLabel">선택한 날짜 기록</span>
+              <button id="openWriteDevBtn" type="button" class="btn btn-primary btn-sm">묵상 작성</button>
+            </div>
+            <div id="selectedDateReads" style="font-size:12.5px; color:var(--muted);"></div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>청년회 묵상 나눔</span>
+              <span class="public-badge">전체 공개 · 닉네임</span>
+            </div>
+            <div class="seg-tabs three">
+              <button type="button" class="seg-tab active" data-dev-filter="all">전체 최신</button>
+              <button type="button" class="seg-tab" data-dev-filter="date">선택 날짜</button>
+              <button type="button" class="seg-tab" data-dev-filter="mine">내 묵상</button>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <input id="devSearch" class="input" type="search" placeholder="묵상 내용 · 닉네임 · 본문 검색" />
+            </div>
+            <div id="devotionList"></div>
+          </div>
+        </section>
+
+        <!-- Ranking Tab -->
+        <section id="tab-ranking" class="hidden">
+          <div class="notice-bar" style="font-size:12px;">
+            랭킹에는 <strong>닉네임만</strong> 표시됩니다. 실명은 관리자·부관리자만 확인할 수 있습니다.
+          </div>
+          <div id="myRankCard" class="my-rank-card"></div>
+          <div class="section-title">
+            <span>실시간 최다독상 순위</span>
+            <span style="font-size:11px; color:var(--muted); font-weight:500;">동점 시 먼저 도달한 일시 순</span>
+          </div>
+          <div id="rankingList"></div>
+        </section>
+
+        <!-- Admin Tab -->
+        <section id="tab-admin" class="hidden">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-label">전체 참여자</div>
+              <div id="kpiMembers" class="kpi-val">0명</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">1독 완독자</div>
+              <div id="kpiCompleted" class="kpi-val">0명</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">평균 진행률</div>
+              <div id="kpiAvg" class="kpi-val">0.0%</div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">공지 · 시상 기간 설정</div>
+            <div class="field">
+              <label for="cfgNotice">상단 한 줄 공지</label>
+              <input id="cfgNotice" class="input" type="text" maxlength="120" placeholder="예: 2027년 12월 31일 자정 집계 마감입니다." />
+            </div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+              <div class="field">
+                <label for="cfgStart">시작일</label>
+                <input id="cfgStart" class="input" type="date" />
+              </div>
+              <div class="field">
+                <label for="cfgEnd">종료일</label>
+                <input id="cfgEnd" class="input" type="date" />
+              </div>
+            </div>
+            <div style="display:flex; gap:8px;">
+              <button id="saveCfgBtn" type="button" class="btn btn-primary btn-full">설정 저장</button>
+              <button id="exportCsvBtn" type="button" class="btn btn-gold" style="white-space:nowrap;">CSV 다운</button>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="section-title">
+              <span>전체 참여자 현황 (실명 열람)</span>
+              <button id="refreshAdminBtn" type="button" class="btn btn-soft btn-sm">새로고침</button>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <input id="adminSearch" class="input" type="search" placeholder="실명 또는 닉네임 검색" />
+            </div>
+            <div id="adminMemberList"></div>
+          </div>
+        </section>
+      </main>
+
+      <!-- Bottom Nav -->
+      <nav class="bottom-nav">
+        <button type="button" class="nav-btn active" data-tab="read">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>
+          <span>성경읽기</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="devotion">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+          <span>묵상·달력</span>
+        </button>
+        <button type="button" class="nav-btn" data-tab="ranking">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path><path d="M4 22h16"></path><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path></svg>
+          <span>순위</span>
+        </button>
+        <button id="adminNavBtn" type="button" class="nav-btn hidden" data-tab="admin">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
+          <span>관리자</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Devotion Modal -->
+    <div id="devModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title" id="devModalTitle">묵상 나눔 작성</div>
+          <button type="button" class="icon-btn" data-close="devModal">✕</button>
+        </div>
+        <div class="notice-bar" style="font-size:12px;">
+          작성한 묵상은 <strong>닉네임으로 청년회 전체에 공개</strong>됩니다.
+        </div>
+        <form id="devForm">
+          <input type="hidden" id="devEditId" />
+          <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+            <div class="field">
+              <label for="devDate">날짜</label>
+              <input id="devDate" class="input" type="date" required />
+            </div>
+            <div class="field">
+              <label for="devRef">본문 (선택)</label>
+              <input id="devRef" class="input" type="text" maxlength="30" placeholder="예: 창세기 25장" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="devContent">묵상 내용</label>
+            <textarea id="devContent" class="textarea" maxlength="1000" placeholder="오늘 말씀을 통해 받은 은혜를 나누어 주세요." required></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary btn-full">저장하기</button>
+        </form>
+      </div>
+    </div>
+
+    <!-- Settings Modal -->
+    <div id="settingsModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title">내 정보</div>
+          <button type="button" class="icon-btn" data-close="settingsModal">✕</button>
+        </div>
+        <div class="card" style="box-shadow:none; background:var(--bg);">
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--muted);">실명 (비공개)</span>
+            <strong id="meRealName">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+            <span style="color:var(--muted);">닉네임 (공개)</span>
+            <strong id="meNickname">-</strong>
+          </div>
+          <div style="display:flex; justify-content:space-between;">
+            <span style="color:var(--muted);">권한</span>
+            <strong id="meRole">-</strong>
+          </div>
+        </div>
+        <button id="logoutBtn" type="button" class="btn btn-danger btn-full">로그아웃</button>
+      </div>
+    </div>
+
+    <!-- Admin Record Edit Modal -->
+    <div id="editRecordModal" class="modal-backdrop hidden">
+      <div class="modal-sheet">
+        <div class="modal-head">
+          <div class="modal-title" id="editRecordTitle">기록 보정</div>
+          <button type="button" class="icon-btn" data-close="editRecordModal">✕</button>
+        </div>
+        <div class="field">
+          <label for="adminBookSelect">보정할 성경 권</label>
+          <select id="adminBookSelect" class="select"></select>
+        </div>
+        <div style="display:flex; gap:6px; margin-bottom:10px;">
+          <button id="adminCheckAllBtn" type="button" class="btn btn-soft btn-sm">권 전체 체크</button>
+          <button id="adminClearBookBtn" type="button" class="btn btn-outline btn-sm">권 전체 해제</button>
+        </div>
+        <div id="adminChGrid" class="ch-grid" style="margin-bottom:14px;"></div>
+        <button id="adminSaveRecordBtn" type="button" class="btn btn-primary btn-full">보정 내용 저장</button>
+      </div>
+    </div>
+
+    <div id="toast" class="toast"></div>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js';
+    import {
+      getAuth,
+      createUserWithEmailAndPassword,
+      signInWithEmailAndPassword,
+      signOut,
+      onAuthStateChanged,
+      setPersistence,
+      browserLocalPersistence
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js';
+    import {
+      getFirestore,
+      doc,
+      getDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      collection,
+      getDocs,
+      addDoc,
+      query,
+      orderBy,
+      onSnapshot,
+      serverTimestamp,
+      writeBatch,
+      arrayUnion,
+      arrayRemove
+    } from 'https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js';
+
+    // =========================================================================
+    // Firebase 프로젝트 설정
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "AIzaSyBwVDsuLED9Zan-UVbC58ZboyMAuJzpGkE",
+      authDomain: "bible-reading-986e9.firebaseapp.com",
+      projectId: "bible-reading-986e9",
+      storageBucket: "bible-reading-986e9.firebasestorage.app",
+      messagingSenderId: "595734154310",
+      appId: "1:595734154310:web:7fbbd1155f7e4e4ca98e47",
+      measurementId: "G-45SMYV3JGS"
+    };
+
+    // =========================================================================
+    // 개역한글판 66권 데이터 (구약 39권 929장 + 신약 27권 260장 = 총 1,189장)
+    // =========================================================================
+    const BIBLE_BOOKS = [
+      // 구약 39권
+      { id: 'gen', t: 'OT', name: '창세기', ch: 50 },
+      { id: 'exo', t: 'OT', name: '출애굽기', ch: 40 },
+      { id: 'lev', t: 'OT', name: '레위기', ch: 27 },
+      { id: 'num', t: 'OT', name: '민수기', ch: 36 },
+      { id: 'deu', t: 'OT', name: '신명기', ch: 34 },
+      { id: 'jos', t: 'OT', name: '여호수아', ch: 24 },
+      { id: 'jdg', t: 'OT', name: '사사기', ch: 21 },
+      { id: 'rut', t: 'OT', name: '룻기', ch: 4 },
+      { id: '1sa', t: 'OT', name: '사무엘상', ch: 31 },
+      { id: '2sa', t: 'OT', name: '사무엘하', ch: 24 },
+      { id: '1ki', t: 'OT', name: '열왕기상', ch: 22 },
+      { id: '2ki', t: 'OT', name: '열왕기하', ch: 25 },
+      { id: '1ch', t: 'OT', name: '역대상', ch: 29 },
+      { id: '2ch', t: 'OT', name: '역대하', ch: 36 },
+      { id: 'ezr', t: 'OT', name: '에스라', ch: 10 },
+      { id: 'neh', t: 'OT', name: '느헤미야', ch: 13 },
+      { id: 'est', t: 'OT', name: '에스더', ch: 10 },
+      { id: 'job', t: 'OT', name: '욥기', ch: 42 },
+      { id: 'psa', t: 'OT', name: '시편', ch: 150, unit: '편' },
+      { id: 'pro', t: 'OT', name: '잠언', ch: 31 },
+      { id: 'ecc', t: 'OT', name: '전도서', ch: 12 },
+      { id: 'sng', t: 'OT', name: '아가', ch: 8 },
+      { id: 'isa', t: 'OT', name: '이사야', ch: 66 },
+      { id: 'jer', t: 'OT', name: '예레미야', ch: 52 },
+      { id: 'lam', t: 'OT', name: '예레미야애가', ch: 5 },
+      { id: 'ezk', t: 'OT', name: '에스겔', ch: 48 },
+      { id: 'dan', t: 'OT', name: '다니엘', ch: 12 },
+      { id: 'hos', t: 'OT', name: '호세아', ch: 14 },
+      { id: 'jol', t: 'OT', name: '요엘', ch: 3 },
+      { id: 'amo', t: 'OT', name: '아모스', ch: 9 },
+      { id: 'oba', t: 'OT', name: '오바댜', ch: 1 },
+      { id: 'jon', t: 'OT', name: '요나', ch: 4 },
+      { id: 'mic', t: 'OT', name: '미가', ch: 7 },
+      { id: 'nam', t: 'OT', name: '나훔', ch: 3 },
+      { id: 'hab', t: 'OT', name: '하박국', ch: 3 },
+      { id: 'zep', t: 'OT', name: '스바냐', ch: 3 },
+      { id: 'hag', t: 'OT', name: '학개', ch: 2 },
+      { id: 'zec', t: 'OT', name: '스가랴', ch: 14 },
+      { id: 'mal', t: 'OT', name: '말라기', ch: 4 },
+      // 신약 27권
+      { id: 'mat', t: 'NT', name: '마태복음', ch: 28 },
+      { id: 'mrk', t: 'NT', name: '마가복음', ch: 16 },
+      { id: 'luk', t: 'NT', name: '누가복음', ch: 24 },
+      { id: 'jhn', t: 'NT', name: '요한복음', ch: 21 },
+      { id: 'act', t: 'NT', name: '사도행전', ch: 28 },
+      { id: 'rom', t: 'NT', name: '로마서', ch: 16 },
+      { id: '1co', t: 'NT', name: '고린도전서', ch: 16 },
+      { id: '2co', t: 'NT', name: '고린도후서', ch: 13 },
+      { id: 'gal', t: 'NT', name: '갈라디아서', ch: 6 },
+      { id: 'eph', t: 'NT', name: '에베소서', ch: 6 },
+      { id: 'php', t: 'NT', name: '빌립보서', ch: 4 },
+      { id: 'col', t: 'NT', name: '골로새서', ch: 4 },
+      { id: '1th', t: 'NT', name: '데살로니가전서', ch: 5 },
+      { id: '2th', t: 'NT', name: '데살로니가후서', ch: 3 },
+      { id: '1ti', t: 'NT', name: '디모데전서', ch: 6 },
+      { id: '2ti', t: 'NT', name: '디모데후서', ch: 4 },
+      { id: 'tit', t: 'NT', name: '디도서', ch: 3 },
+      { id: 'phm', t: 'NT', name: '빌레몬서', ch: 1 },
+      { id: 'heb', t: 'NT', name: '히브리서', ch: 13 },
+      { id: 'jas', t: 'NT', name: '야고보서', ch: 5 },
+      { id: '1pe', t: 'NT', name: '베드로전서', ch: 5 },
+      { id: '2pe', t: 'NT', name: '베드로후서', ch: 3 },
+      { id: '1jn', t: 'NT', name: '요한일서', ch: 5 },
+      { id: '2jn', t: 'NT', name: '요한이서', ch: 1 },
+      { id: '3jn', t: 'NT', name: '요한삼서', ch: 1 },
+      { id: 'jud', t: 'NT', name: '유다서', ch: 1 },
+      { id: 'rev', t: 'NT', name: '요한계시록', ch: 22 }
+    ];
+
+    const BOOK_MAP = Object.fromEntries(BIBLE_BOOKS.map(b => [b.id, b]));
+    const TOTAL_OT = 929;
+    const TOTAL_NT = 260;
+    const TOTAL_ALL = 1189;
+
+    const $ = (id) => document.getElementById(id);
+
+    // =========================================================================
+    // 유틸리티
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayStr() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function toMillis(val) {
+      if (!val) return 0;
+      if (typeof val.toMillis === 'function') return val.toMillis();
+      if (val instanceof Date) return val.getTime();
+      const t = Date.parse(val);
+      return Number.isNaN(t) ? 0 : t;
+    }
+
+    function formatDateTime(val) {
+      const ms = toMillis(val);
+      if (!ms) return '-';
+      const d = new Date(ms);
+      const y = d.getFullYear();
+      const m = String(d.getMonth() + 1).padStart(2, '0');
+      const day = String(d.getDate()).padStart(2, '0');
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${y}-${m}-${day} ${hh}:${mm}`;
+    }
+
+    function roleLabel(role) {
+      if (role === 'admin') return '최고 관리자';
+      if (role === 'subadmin') return '부관리자';
+      return '일반 참여자';
+    }
+
+    function base32Encode(bytes) {
+      const alpha = 'abcdefghijklmnopqrstuvwxyz234567';
+      let bits = 0, value = 0, out = '';
+      for (let i = 0; i < bytes.length; i++) {
+        value = (value << 8) | bytes[i];
+        bits += 8;
+        while (bits >= 5) {
+          out += alpha[(value >>> (bits - 5)) & 31];
+          bits -= 5;
+        }
+      }
+      if (bits > 0) out += alpha[(value << (5 - bits)) & 31];
+      return out;
+    }
+
+    function normalizeNickname(nick) {
+      return nick.trim().toLowerCase();
+    }
+
+    function nickToKey(nick) {
+      const norm = normalizeNickname(nick);
+      const bytes = new TextEncoder().encode(norm);
+      return `u_${base32Encode(bytes)}`;
+    }
+
+    function nickToEmail(nick) {
+      return `${nickToKey(nick)}@bgj-bible.app`;
+    }
+
+    function pinToPassword(pin) {
+      return `BGJ#Bible!${pin}`;
+    }
+
+    function isValidConfig() {
+      return firebaseConfig.apiKey && !String(firebaseConfig.apiKey).startsWith('여기에_')
+        && firebaseConfig.projectId && !String(firebaseConfig.projectId).startsWith('여기에_');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+    }
+
+    function setSyncState(mode, label) {
+      const el = $('syncPill');
+      el.className = 'sync-pill' + (mode ? ` ${mode}` : '');
+      el.textContent = label;
+    }
+
+    function calcStats(chaptersMap) {
+      let otRead = 0, ntRead = 0;
+      for (const b of BIBLE_BOOKS) {
+        const arr = chaptersMap[b.id];
+        if (!Array.isArray(arr)) continue;
+        const count = new Set(arr.filter(n => n >= 1 && n <= b.ch)).size;
+        if (b.t === 'OT') otRead += count;
+        else ntRead += count;
+      }
+      const totalRead = otRead + ntRead;
+      const percent = Math.round((totalRead / TOTAL_ALL) * 1000) / 10;
+      return { otRead, ntRead, totalRead, percent };
+    }
+
+    // =========================================================================
+    // Firebase 미설정 확인
+    // =========================================================================
+    if (!isValidConfig()) {
+      $('loadingScreen').classList.add('hidden');
+      $('setupScreen').classList.remove('hidden');
+      throw new Error('firebaseConfig 값을 먼저 입력해 주세요.');
+    }
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
+
+    // =========================================================================
+    // 앱 상태
+    // =========================================================================
+    const state = {
+      authMode: 'login',
+      user: null,
+      profile: null,
+      progress: { chapters: {}, daily: {} },
+      rankingMeta: { completedAt: null, reachedAt: null, lastReadAt: null, lastBookId: null, lastChapter: null, totalRead: 0 },
+      config: { notice: '', periodStart: '2027-01-01', periodEnd: '2027-12-31' },
+      rankings: [],
+      devotions: [],
+      adminMembers: [],
+      activeTab: 'read',
+      testament: 'OT',
+      openBookId: null,
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      selectedDate: getTodayStr(),
+      devFilter: 'all',
+      editingTarget: null,
+      saveTimer: null,
+      pendingSave: false,
+      unsubs: []
+    };
+
+    function clearSubscriptions() {
+      state.unsubs.forEach(fn => { try { fn(); } catch (_) {} });
+      state.unsubs = [];
+    }
+
+    function isStaff() {
+      return state.profile && (state.profile.role === 'admin' || state.profile.role === 'subadmin');
+    }
+
+    function isAdmin() {
+      return state.profile && state.profile.role === 'admin';
+    }
+
+    // =========================================================================
+    // 인증 흐름
+    // =========================================================================
+    document.querySelectorAll('[data-auth-mode]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.authMode = btn.dataset.authMode;
+        document.querySelectorAll('[data-auth-mode]').forEach(b => b.classList.toggle('active', b === btn));
+        const isSignup = state.authMode === 'signup';
+        $('realNameField').classList.toggle('hidden', !isSignup);
+        $('authRealName').required = isSignup;
+        $('authSubmitBtn').textContent = isSignup ? '가입하고 시작하기' : '로그인';
+        $('authError').classList.add('hidden');
+      });
+    });
+
+    function showAuthError(msg) {
+      $('authError').textContent = msg;
+      $('authError').classList.remove('hidden');
+    }
+
+    function authErrorToKorean(code) {
+      switch (code) {
+        case 'auth/email-already-in-use': return '이미 사용 중인 닉네임입니다. 로그인 탭에서 접속하거나 다른 닉네임을 사용해 주세요.';
+        case 'auth/invalid-credential':
+        case 'auth/wrong-password':
+        case 'auth/user-not-found': return '닉네임 또는 4자리 PIN 번호가 올바르지 않습니다.';
+        case 'auth/too-many-requests': return '시도가 너무 많습니다. 잠시 후 다시 시도해 주세요.';
+        case 'auth/network-request-failed': return '네트워크 연결을 확인해 주세요.';
+        default: return `처리 중 오류가 발생했습니다. (${code || 'unknown'})`;
+      }
+    }
+
+    $('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      $('authError').classList.add('hidden');
+
+      const nick = $('authNickname').value.trim();
+      const pin = $('authPin').value.trim();
+      const realName = $('authRealName').value.trim();
+
+      if (!/^[가-힣a-zA-Z0-9_]{2,12}$/.test(nick)) {
+        return showAuthError('닉네임은 공백·특수문자 없이 2~12자로 입력해 주세요.');
+      }
+      if (!/^\d{4}$/.test(pin)) {
+        return showAuthError('PIN 번호는 숫자 4자리로 입력해 주세요.');
+      }
+      if (state.authMode === 'signup' && realName.length < 2) {
+        return showAuthError('실명을 2자 이상 정확히 입력해 주세요.');
+      }
+
+      const submitBtn = $('authSubmitBtn');
+      submitBtn.disabled = true;
+      const email = nickToEmail(nick);
+      const password = pinToPassword(pin);
+      const nickKey = nickToKey(nick);
+
+      try {
+        if (state.authMode === 'signup') {
+          const nickSnap = await getDoc(doc(db, 'nicknames', nickKey));
+          if (nickSnap.exists()) {
+            submitBtn.disabled = false;
+            return showAuthError('이미 사용 중인 닉네임입니다. 다른 닉네임을 입력해 주세요.');
+          }
+          const cred = await createUserWithEmailAndPassword(auth, email, password);
+          const uid = cred.user.uid;
+          try {
+            const batch = writeBatch(db);
+            batch.set(doc(db, 'nicknames', nickKey), { uid, createdAt: serverTimestamp() });
+            batch.set(doc(db, 'users_private', uid), {
+              uid, realName, nickname: nick, nickKey, role: 'member', createdAt: serverTimestamp()
+            });
+            batch.set(doc(db, 'rankings', uid), {
+              uid, nickname: nick, totalRead: 0, otRead: 0, ntRead: 0, percent: 0,
+              completedAt: null, reachedAt: serverTimestamp(), lastReadAt: null,
+              lastBookId: null, lastChapter: null, updatedAt: serverTimestamp()
+            });
+            batch.set(doc(db, 'progress', uid), {
+              chapters: {}, daily: {}, updatedAt: serverTimestamp()
+            });
+            await batch.commit();
+            await hydrateSession(cred.user);
+            showToast(`${nick}님 환영합니다!`);
+          } catch (batchErr) {
+            try { await cred.user.delete(); } catch (_) {}
+            throw batchErr;
+          }
+        } else {
+          await signInWithEmailAndPassword(auth, email, password);
+        }
+      } catch (err) {
+        console.error(err);
+        showAuthError(authErrorToKorean(err.code));
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    onAuthStateChanged(auth, async (user) => {
+      $('loadingScreen').classList.add('hidden');
+      if (!user) {
+        clearSubscriptions();
+        state.user = null;
+        state.profile = null;
+        $('mainApp').classList.add('hidden');
+        $('authScreen').classList.remove('hidden');
+        return;
+      }
+      await hydrateSession(user);
+    });
+
+    async function hydrateSession(user) {
+      if (state.profile && state.profile.uid === user.uid) return;
+      try {
+        const profSnap = await getDoc(doc(db, 'users_private', user.uid));
+        if (!profSnap.exists()) return;
+        state.user = user;
+        state.profile = profSnap.data();
+
+        const [progSnap, rankSnap] = await Promise.all([
+          getDoc(doc(db, 'progress', user.uid)),
+          getDoc(doc(db, 'rankings', user.uid))
+        ]);
+        state.progress = progSnap.exists()
+          ? { chapters: progSnap.data().chapters || {}, daily: progSnap.data().daily || {} }
+          : { chapters: {}, daily: {} };
+
+        if (rankSnap.exists()) {
+          const rd = rankSnap.data();
+          state.rankingMeta = {
+            completedAt: rd.completedAt || null,
+            reachedAt: rd.reachedAt || null,
+            lastReadAt: rd.lastReadAt || null,
+            lastBookId: rd.lastBookId || null,
+            lastChapter: rd.lastChapter || null,
+            totalRead: rd.totalRead || 0
+          };
+        } else {
+          state.rankingMeta = { completedAt: null, reachedAt: null, lastReadAt: null, lastBookId: null, lastChapter: null, totalRead: 0 };
+        }
+
+        $('authScreen').classList.add('hidden');
+        $('mainApp').classList.remove('hidden');
+        $('summaryNick').textContent = state.profile.nickname;
+        $('adminNavBtn').classList.toggle('hidden', !isStaff());
+
+        startRealtimeListeners();
+        renderAll();
+        if (isStaff()) loadAdminData();
+      } catch (err) {
+        console.error(err);
+        showToast('회원 정보를 불러오지 못했습니다.');
+      }
+    }
+
+    function startRealtimeListeners() {
+      clearSubscriptions();
+
+      state.unsubs.push(onSnapshot(doc(db, 'config', 'app'), (snap) => {
+        if (snap.exists()) {
+          const d = snap.data();
+          state.config = {
+            notice: d.notice || '',
+            periodStart: d.periodStart || '2027-01-01',
+            periodEnd: d.periodEnd || '2027-12-31'
+          };
+        }
+        renderHeaderAndNotice();
+      }, (err) => console.warn('config listen err', err)));
+
+      state.unsubs.push(onSnapshot(collection(db, 'rankings'), (snap) => {
+        const list = [];
+        snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        list.sort((a, b) => {
+          if ((b.totalRead || 0) !== (a.totalRead || 0)) return (b.totalRead || 0) - (a.totalRead || 0);
+          return (toMillis(a.reachedAt) || Number.MAX_SAFE_INTEGER) - (toMillis(b.reachedAt) || Number.MAX_SAFE_INTEGER);
+        });
+        state.rankings = list;
+        if (state.activeTab === 'ranking') renderRanking();
+      }, (err) => console.warn('ranking listen err', err)));
+
+      const devQ = query(collection(db, 'devotions'), orderBy('createdAt', 'desc'));
+      state.unsubs.push(onSnapshot(devQ, (snap) => {
+        const list = [];
+        snap.forEach(docSnap => list.push({ id: docSnap.id, ...docSnap.data() }));
+        state.devotions = list;
+        if (state.activeTab === 'devotion') {
+          renderCalendar();
+          renderDevotions();
+        }
+      }, (err) => console.warn('devotion listen err', err)));
+    }
+
+    // =========================================================================
+    // 저장 큐 (빠른 체크 시 디바운스로 묶어 안정적 동기화)
+    // =========================================================================
+    function scheduleSaveProgress(lastBookId, lastChapter) {
+      const stats = calcStats(state.progress.chapters);
+      const prevTotal = state.rankingMeta.totalRead || 0;
+      const nowIso = new Date().toISOString();
+
+      if (stats.totalRead === TOTAL_ALL && prevTotal < TOTAL_ALL) {
+        state.rankingMeta.completedAt = nowIso;
+        showToast('축하합니다! 성경 1독 완독을 달성했습니다!');
+      } else if (stats.totalRead < TOTAL_ALL) {
+        state.rankingMeta.completedAt = null;
+      }
+
+      if (stats.totalRead !== prevTotal) {
+        state.rankingMeta.reachedAt = nowIso;
+      }
+      state.rankingMeta.totalRead = stats.totalRead;
+      if (lastBookId) {
+        state.rankingMeta.lastBookId = lastBookId;
+        state.rankingMeta.lastChapter = lastChapter;
+        state.rankingMeta.lastReadAt = nowIso;
+      }
+
+      state.pendingSave = true;
+      setSyncState('saving', '저장 중...');
+      clearTimeout(state.saveTimer);
+      state.saveTimer = setTimeout(flushSaveProgress, 450);
+    }
+
+    async function flushSaveProgress() {
+      if (!state.pendingSave || !state.profile) return;
+      clearTimeout(state.saveTimer);
+      state.pendingSave = false;
+      const uid = state.profile.uid;
+      const stats = calcStats(state.progress.chapters);
+
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'progress', uid), {
+          chapters: state.progress.chapters,
+          daily: state.progress.daily,
+          updatedAt: serverTimestamp()
+        });
+        batch.set(doc(db, 'rankings', uid), {
+          uid,
+          nickname: state.profile.nickname,
+          totalRead: stats.totalRead,
+          otRead: stats.otRead,
+          ntRead: stats.ntRead,
+          percent: stats.percent,
+          completedAt: state.rankingMeta.completedAt || null,
+          reachedAt: state.rankingMeta.reachedAt || serverTimestamp(),
+          lastReadAt: state.rankingMeta.lastReadAt || null,
+          lastBookId: state.rankingMeta.lastBookId || null,
+          lastChapter: state.rankingMeta.lastChapter || null,
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+        setSyncState('', '저장됨');
+      } catch (err) {
+        console.error(err);
+        state.pendingSave = true;
+        setSyncState('error', '저장 실패');
+        showToast('저장에 실패했습니다. 네트워크를 확인해 주세요.');
+      }
+    }
+
+    window.addEventListener('beforeunload', () => {
+      if (state.pendingSave) flushSaveProgress();
+    });
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden' && state.pendingSave) flushSaveProgress();
+    });
+
+    // =========================================================================
+    // 성경 체크 로직
+    // =========================================================================
+    function toggleChapter(bookId, ch) {
+      const today = getTodayStr();
+      const set = new Set(state.progress.chapters[bookId] || []);
+      const token = `${bookId}:${ch}`;
+
+      if (set.has(ch)) {
+        set.delete(ch);
+        for (const d of Object.keys(state.progress.daily)) {
+          const arr = state.progress.daily[d];
+          if (!Array.isArray(arr)) continue;
+          const idx = arr.indexOf(token);
+          if (idx > -1) {
+            arr.splice(idx, 1);
+            if (arr.length === 0) delete state.progress.daily[d];
+          }
+        }
+      } else {
+        set.add(ch);
+        if (!Array.isArray(state.progress.daily[today])) state.progress.daily[today] = [];
+        if (!state.progress.daily[today].includes(token)) state.progress.daily[today].push(token);
+      }
+
+      if (set.size > 0) state.progress.chapters[bookId] = Array.from(set).sort((a, b) => a - b);
+      else delete state.progress.chapters[bookId];
+
+      scheduleSaveProgress(bookId, ch);
+      renderSummary();
+      renderBooks();
+    }
+
+    function setChapterRange(bookId, start, end, checkVal) {
+      const book = BOOK_MAP[bookId];
+      if (!book) return;
+      const s = Math.max(1, Math.min(book.ch, Number(start) || 1));
+      const e = Math.max(1, Math.min(book.ch, Number(end) || book.ch));
+      const from = Math.min(s, e), to = Math.max(s, e);
+      const today = getTodayStr();
+      const set = new Set(state.progress.chapters[bookId] || []);
+
+      for (let c = from; c <= to; c++) {
+        const token = `${bookId}:${c}`;
+        if (checkVal) {
+          if (!set.has(c)) {
+            set.add(c);
+            if (!Array.isArray(state.progress.daily[today])) state.progress.daily[today] = [];
+            if (!state.progress.daily[today].includes(token)) state.progress.daily[today].push(token);
+          }
+        } else {
+          if (set.has(c)) {
+            set.delete(c);
+            for (const d of Object.keys(state.progress.daily)) {
+              const arr = state.progress.daily[d];
+              if (!Array.isArray(arr)) continue;
+              const idx = arr.indexOf(token);
+              if (idx > -1) {
+                arr.splice(idx, 1);
+                if (arr.length === 0) delete state.progress.daily[d];
+              }
+            }
+          }
+        }
+      }
+
+      if (set.size > 0) state.progress.chapters[bookId] = Array.from(set).sort((a, b) => a - b);
+      else delete state.progress.chapters[bookId];
+
+      scheduleSaveProgress(bookId, to);
+      renderSummary();
+      renderBooks();
+    }
+
+    // =========================================================================
+    // 렌더링 함수
+    // =========================================================================
+    function renderAll() {
+      renderHeaderAndNotice();
+      renderSummary();
+      renderBooks();
+      renderCalendar();
+      renderSelectedDateDetail();
+      renderDevotions();
+      renderRanking();
+    }
+
+    function renderHeaderAndNotice() {
+      const { periodStart, periodEnd, notice } = state.config;
+      $('headerPeriod').textContent = `개역한글판 · ${periodStart} ~ ${periodEnd}`;
+      if (notice) {
+        $('noticeText').textContent = notice;
+        $('noticeBar').classList.remove('hidden');
+      } else {
+        $('noticeBar').classList.add('hidden');
+      }
+      if (isStaff()) {
+        $('cfgNotice').value = notice || '';
+        $('cfgStart').value = periodStart || '2027-01-01';
+        $('cfgEnd').value = periodEnd || '2027-12-31';
+      }
+    }
+
+    function renderSummary() {
+      const { otRead, ntRead, totalRead, percent } = calcStats(state.progress.chapters);
+      const otPct = ((otRead / TOTAL_OT) * 100).toFixed(1);
+      const ntPct = ((ntRead / TOTAL_NT) * 100).toFixed(1);
+
+      $('summaryTotal').textContent = totalRead.toLocaleString();
+      $('summaryPct').textContent = `${percent.toFixed(1)}%`;
+      $('summaryBar').style.width = `${Math.min(100, percent)}%`;
+      $('summaryOT').textContent = `구약 ${otRead} / ${TOTAL_OT}장 (${otPct}%)`;
+      $('summaryNT').textContent = `신약 ${ntRead} / ${TOTAL_NT}장 (${ntPct}%)`;
+      $('completeBanner').classList.toggle('hidden', totalRead < TOTAL_ALL);
+
+      const lastId = state.rankingMeta.lastBookId;
+      const lastCh = state.rankingMeta.lastChapter;
+      if (lastId && BOOK_MAP[lastId]) {
+        const unit = BOOK_MAP[lastId].unit || '장';
+        $('continueLabel').textContent = `${BOOK_MAP[lastId].name} ${lastCh}${unit}`;
+      } else {
+        $('continueLabel').textContent = '창세기 1장부터';
+      }
+    }
+
+    function renderBooks() {
+      const keyword = $('bookSearch').value.trim().toLowerCase();
+      const filtered = BIBLE_BOOKS.filter(b => {
+        if (keyword) return b.name.toLowerCase().includes(keyword);
+        return b.t === state.testament;
+      });
+
+      const container = $('bookList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">검색 결과가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(b => {
+        const unit = b.unit || '장';
+        const readSet = new Set(state.progress.chapters[b.id] || []);
+        const count = readSet.size;
+        const pct = Math.round((count / b.ch) * 100);
+        const isDone = count === b.ch;
+        const isOpen = state.openBookId === b.id;
+
+        let bodyHtml = '';
+        if (isOpen) {
+          const chBtns = Array.from({ length: b.ch }, (_, idx) => {
+            const c = idx + 1;
+            const checked = readSet.has(c) ? 'checked' : '';
+            return `<button type="button" class="ch-btn ${checked}" data-toggle-ch="${b.id}:${c}">${c}</button>`;
+          }).join('');
+
+          bodyHtml = `
+            <div class="book-body">
+              <div class="book-tools">
+                <div class="range-group">
+                  <input type="number" class="range-input" id="rf-${b.id}" min="1" max="${b.ch}" value="1" />
+                  <span style="font-size:12px;color:var(--muted);">~</span>
+                  <input type="number" class="range-input" id="rt-${b.id}" min="1" max="${b.ch}" value="${b.ch}" />
+                  <button type="button" class="btn btn-soft btn-sm" data-range-check="${b.id}">구간 체크</button>
+                </div>
+                <div style="display:flex;gap:4px;">
+                  <button type="button" class="btn btn-primary btn-sm" data-book-all="${b.id}">전체</button>
+                  <button type="button" class="btn btn-outline btn-sm" data-book-clear="${b.id}">해제</button>
+                </div>
+              </div>
+              <div class="ch-grid">${chBtns}</div>
+            </div>
+          `;
+        }
+
+        return `
+          <div class="book-card ${isDone ? 'done' : ''} ${isOpen ? 'open' : ''}" id="book-card-${b.id}">
+            <div class="book-header" data-toggle-book="${b.id}">
+              <div class="book-info">
+                <div class="book-title-row">
+                  <span class="book-name">${escapeHtml(b.name)}</span>
+                  ${isDone ? '<span class="done-badge">완독</span>' : ''}
+                </div>
+                <div class="mini-track"><div class="mini-fill" style="width:${pct}%"></div></div>
+              </div>
+              <div class="book-stat">${count} / ${b.ch}${unit}</div>
+              <div class="chevron">▼</div>
+            </div>
+            ${bodyHtml}
+          </div>
+        `;
+      }).join('');
+    }
+
+    $('bookList').addEventListener('click', (e) => {
+      const bookHead = e.target.closest('[data-toggle-book]');
+      if (bookHead) {
+        const id = bookHead.dataset.toggleBook;
+        state.openBookId = state.openBookId === id ? null : id;
+        renderBooks();
+        return;
+      }
+      const chBtn = e.target.closest('[data-toggle-ch]');
+      if (chBtn) {
+        const [bookId, chStr] = chBtn.dataset.toggleCh.split(':');
+        toggleChapter(bookId, Number(chStr));
+        return;
+      }
+      const rangeBtn = e.target.closest('[data-range-check]');
+      if (rangeBtn) {
+        const id = rangeBtn.dataset.rangeCheck;
+        const rf = $(`rf-${id}`).value;
+        const rt = $(`rt-${id}`).value;
+        setChapterRange(id, rf, rt, true);
+        return;
+      }
+      const allBtn = e.target.closest('[data-book-all]');
+      if (allBtn) {
+        const id = allBtn.dataset.bookAll;
+        setChapterRange(id, 1, BOOK_MAP[id].ch, true);
+        return;
+      }
+      const clearBtn = e.target.closest('[data-book-clear]');
+      if (clearBtn) {
+        const id = clearBtn.dataset.bookClear;
+        setChapterRange(id, 1, BOOK_MAP[id].ch, false);
+      }
+    });
+
+    function renderCalendar() {
+      const y = state.calYear, m = state.calMonth;
+      $('calTitle').textContent = `${y}년 ${m + 1}월`;
+      const firstDay = new Date(y, m, 1).getDay();
+      const lastDate = new Date(y, m + 1, 0).getDate();
+      const today = getTodayStr();
+      const devDates = new Set(state.devotions.map(d => d.date));
+
+      let html = '';
+      for (let i = 0; i < firstDay; i++) html += `<div class="cal-day other"></div>`;
+      for (let d = 1; d <= lastDate; d++) {
+        const dateStr = `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+        const hasRead = Array.isArray(state.progress.daily[dateStr]) && state.progress.daily[dateStr].length > 0;
+        const hasDev = devDates.has(dateStr);
+        const cls = [
+          'cal-day',
+          dateStr === today ? 'today' : '',
+          dateStr === state.selectedDate ? 'selected' : ''
+        ].filter(Boolean).join(' ');
+        html += `
+          <button type="button" class="${cls}" data-cal-date="${dateStr}">
+            <span>${d}</span>
+            <span class="cal-dots">
+              ${hasRead ? '<span class="dot dot-read"></span>' : ''}
+              ${hasDev ? '<span class="dot dot-dev"></span>' : ''}
+            </span>
+          </button>
+        `;
+      }
+      $('calDays').innerHTML = html;
+    }
+
+    function renderSelectedDateDetail() {
+      $('selectedDateLabel').textContent = `${state.selectedDate} 읽기 기록`;
+      const tokens = state.progress.daily[state.selectedDate] || [];
+      if (tokens.length === 0) {
+        $('selectedDateReads').textContent = '이 날짜에 체크된 성경 장이 없습니다.';
+        return;
+      }
+      const grouped = {};
+      for (const tok of tokens) {
+        const [bid, ch] = tok.split(':');
+        if (!BOOK_MAP[bid]) continue;
+        if (!grouped[bid]) grouped[bid] = [];
+        grouped[bid].push(Number(ch));
+      }
+      const summary = Object.entries(grouped).map(([bid, list]) => {
+        list.sort((a, b) => a - b);
+        const unit = BOOK_MAP[bid].unit || '장';
+        return `${BOOK_MAP[bid].name} ${list.join(', ')}${unit}`;
+      }).join(' · ');
+      $('selectedDateReads').innerHTML = `<strong style="color:var(--navy);">총 ${tokens.length}장:</strong> ${escapeHtml(summary)}`;
+    }
+
+    function renderDevotions() {
+      const kw = $('devSearch').value.trim().toLowerCase();
+      const myUid = state.profile?.uid;
+      const filtered = state.devotions.filter(d => {
+        if (state.devFilter === 'date' && d.date !== state.selectedDate) return false;
+        if (state.devFilter === 'mine' && d.uid !== myUid) return false;
+        if (kw) {
+          const hay = `${d.nickname || ''} ${d.chapterRef || ''} ${d.content || ''}`.toLowerCase();
+          if (!hay.includes(kw)) return false;
+        }
+        return true;
+      });
+
+      const container = $('devotionList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">등록된 묵상 나눔이 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(d => {
+        const amens = Array.isArray(d.amenUids) ? d.amenUids : [];
+        const liked = amens.includes(myUid);
+        const canEdit = d.uid === myUid;
+        const canDel = d.uid === myUid || isStaff();
+        return `
+          <div class="dev-item">
+            <div class="dev-meta">
+              <span class="dev-author">${escapeHtml(d.nickname || '익명')}</span>
+              <span class="dev-date">${escapeHtml(d.date || '')}</span>
+            </div>
+            ${d.chapterRef ? `<div class="dev-ref">${escapeHtml(d.chapterRef)}</div>` : ''}
+            <div class="dev-body">${escapeHtml(d.content || '')}</div>
+            <div class="dev-footer">
+              <button type="button" class="amen-btn ${liked ? 'active' : ''}" data-amen="${d.id}">
+                아멘 ${amens.length}
+              </button>
+              <div class="dev-actions">
+                ${canEdit ? `<button type="button" class="btn btn-soft btn-sm" data-dev-edit="${d.id}">수정</button>` : ''}
+                ${canDel ? `<button type="button" class="btn btn-danger btn-sm" data-dev-del="${d.id}">삭제</button>` : ''}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderRanking() {
+      const myUid = state.profile?.uid;
+      const myIdx = state.rankings.findIndex(r => r.uid === myUid || r.id === myUid);
+      const topRead = state.rankings[0]?.totalRead || 0;
+
+      if (myIdx > -1) {
+        const me = state.rankings[myIdx];
+        const gap = Math.max(0, topRead - (me.totalRead || 0));
+        $('myRankCard').innerHTML = `
+          <div>
+            <div style="font-size:12px; color:var(--muted);">내 현재 순위</div>
+            <div style="font-size:15px; font-weight:800; color:var(--navy);">
+              ${myIdx + 1}위 · ${escapeHtml(me.nickname || state.profile.nickname)}
+            </div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:14px; font-weight:800; color:var(--navy);">${(me.totalRead || 0).toLocaleString()}장 (${Number(me.percent || 0).toFixed(1)}%)</div>
+            <div style="font-size:11.5px; color:var(--muted);">${myIdx === 0 ? '현재 1위입니다!' : `1위와 ${gap}장 차이`}</div>
+          </div>
+        `;
+      } else {
+        $('myRankCard').innerHTML = `<div style="font-size:13px; color:var(--muted);">랭킹 데이터를 불러오는 중입니다.</div>`;
+      }
+
+      if (state.rankings.length === 0) {
+        $('rankingList').innerHTML = `<div class="empty-state">아직 참여자가 없습니다.</div>`;
+        return;
+      }
+
+      $('rankingList').innerHTML = state.rankings.map((r, i) => {
+        const rank = i + 1;
+        const isMe = r.uid === myUid || r.id === myUid;
+        const pct = Number(r.percent || 0);
+        const rankBadge = rank <= 3
+          ? `<span class="medal medal-${rank}">${rank}</span>`
+          : `${rank}위`;
+        const isComplete = (r.totalRead || 0) >= TOTAL_ALL;
+
+        return `
+          <div class="rank-row ${isMe ? 'me' : ''}">
+            <div class="rank-num">${rankBadge}</div>
+            <div class="rank-main">
+              <div class="rank-top">
+                <span class="rank-nick">
+                  ${escapeHtml(r.nickname || '익명')}
+                  ${isMe ? '<span class="public-badge" style="font-size:10px;padding:1px 5px;margin-left:3px;">나</span>' : ''}
+                  ${isComplete ? '<span class="done-badge" style="margin-left:3px;">1독 완독</span>' : ''}
+                </span>
+                <span class="rank-stat">${(r.totalRead || 0).toLocaleString()}장 (${pct.toFixed(1)}%)</span>
+              </div>
+              <div class="mini-track"><div class="mini-fill" style="width:${Math.min(100, pct)}%; ${isComplete ? 'background:var(--gold);' : ''}"></div></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function loadAdminData() {
+      if (!isStaff()) return;
+      try {
+        const [privSnap, rankSnap] = await Promise.all([
+          getDocs(collection(db, 'users_private')),
+          getDocs(collection(db, 'rankings'))
+        ]);
+        const rankMap = {};
+        rankSnap.forEach(d => { rankMap[d.id] = d.data(); });
+
+        const list = [];
+        privSnap.forEach(d => {
+          const p = d.data();
+          const r = rankMap[d.id] || {};
+          list.push({
+            uid: d.id,
+            realName: p.realName || '',
+            nickname: p.nickname || r.nickname || '',
+            nickKey: p.nickKey || nickToKey(p.nickname || ''),
+            role: p.role || 'member',
+            totalRead: r.totalRead || 0,
+            otRead: r.otRead || 0,
+            ntRead: r.ntRead || 0,
+            percent: Number(r.percent || 0),
+            completedAt: r.completedAt || null,
+            reachedAt: r.reachedAt || null,
+            lastReadAt: r.lastReadAt || null
+          });
+        });
+
+        list.sort((a, b) => {
+          if (b.totalRead !== a.totalRead) return b.totalRead - a.totalRead;
+          return (toMillis(a.reachedAt) || Number.MAX_SAFE_INTEGER) - (toMillis(b.reachedAt) || Number.MAX_SAFE_INTEGER);
+        });
+        state.adminMembers = list;
+        renderAdmin();
+      } catch (err) {
+        console.error(err);
+        showToast('관리자 집계표를 불러오지 못했습니다.');
+      }
+    }
+
+    function renderAdmin() {
+      const members = state.adminMembers;
+      const completed = members.filter(m => m.totalRead >= TOTAL_ALL).length;
+      const avg = members.length > 0
+        ? (members.reduce((acc, m) => acc + m.percent, 0) / members.length).toFixed(1)
+        : '0.0';
+
+      $('kpiMembers').textContent = `${members.length}명`;
+      $('kpiCompleted').textContent = `${completed}명`;
+      $('kpiAvg').textContent = `${avg}%`;
+
+      const kw = $('adminSearch').value.trim().toLowerCase();
+      const filtered = members.filter(m => {
+        if (!kw) return true;
+        return m.realName.toLowerCase().includes(kw) || m.nickname.toLowerCase().includes(kw);
+      });
+
+      const container = $('adminMemberList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="empty-state">검색된 참여자가 없습니다.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map((m) => {
+        const realRank = members.indexOf(m) + 1;
+        const canToggleRole = isAdmin() && m.role !== 'admin';
+        const canDelete = isAdmin() && m.uid !== state.profile.uid && m.role !== 'admin';
+        return `
+          <div class="member-row">
+            <div class="member-top">
+              <div>
+                <strong style="color:var(--navy);">${realRank}위 · ${escapeHtml(m.realName)}</strong>
+                <span style="font-size:12.5px; color:var(--muted);"> (${escapeHtml(m.nickname)})</span>
+              </div>
+              <span class="role-badge ${m.role}">${roleLabel(m.role)}</span>
+            </div>
+            <div class="member-meta">
+              총 <strong>${m.totalRead.toLocaleString()}장</strong> (${m.percent.toFixed(1)}%) · 구약 ${m.otRead} / 신약 ${m.ntRead}<br />
+              최근 체크: ${formatDateTime(m.lastReadAt)} ${m.completedAt ? `· 1독 완독: ${formatDateTime(m.completedAt)}` : ''}
+            </div>
+            <div class="member-actions">
+              <button type="button" class="btn btn-soft btn-sm" data-adm-edit="${m.uid}">기록 보정</button>
+              ${canToggleRole ? `<button type="button" class="btn btn-outline btn-sm" data-adm-role="${m.uid}">${m.role === 'subadmin' ? '부관리자 해제' : '부관리자 지정'}</button>` : ''}
+              ${canDelete ? `<button type="button" class="btn btn-danger btn-sm" data-adm-del="${m.uid}">명단 삭제</button>` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 탭 · 내비게이션 · 버튼 이벤트
+    // =========================================================================
+    function switchTab(tab) {
+      if (state.pendingSave) flushSaveProgress();
+      state.activeTab = tab;
+      ['read', 'devotion', 'ranking', 'admin'].forEach(t => {
+        $(`tab-${t}`).classList.toggle('hidden', t !== tab);
+      });
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+
+      if (tab === 'devotion') {
+        renderCalendar();
+        renderSelectedDateDetail();
+        renderDevotions();
+      } else if (tab === 'ranking') {
+        renderRanking();
+      } else if (tab === 'admin' && isStaff()) {
+        loadAdminData();
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.querySelectorAll('.nav-btn').forEach(b => {
+      b.addEventListener('click', () => switchTab(b.dataset.tab));
+    });
+
+    document.querySelectorAll('[data-testament]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.testament = btn.dataset.testament;
+        document.querySelectorAll('[data-testament]').forEach(b => b.classList.toggle('active', b === btn));
+        $('bookSearch').value = '';
+        renderBooks();
+      });
+    });
+
+    $('bookSearch').addEventListener('input', renderBooks);
+
+    $('continueBtn').addEventListener('click', () => {
+      const targetId = state.rankingMeta.lastBookId || 'gen';
+      const targetBook = BOOK_MAP[targetId] || BIBLE_BOOKS[0];
+      state.testament = targetBook.t;
+      document.querySelectorAll('[data-testament]').forEach(b => b.classList.toggle('active', b.dataset.testament === targetBook.t));
+      $('bookSearch').value = '';
+      state.openBookId = targetBook.id;
+      renderBooks();
+      setTimeout(() => {
+        const el = $(`book-card-${targetBook.id}`);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }, 60);
+    });
+
+    $('quickDevotionBtn').addEventListener('click', () => openDevotionModal(null, getTodayStr()));
+    $('openWriteDevBtn').addEventListener('click', () => openDevotionModal(null, state.selectedDate));
+
+    $('calPrevBtn').addEventListener('click', () => {
+      state.calMonth -= 1;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear -= 1; }
+      renderCalendar();
+    });
+    $('calNextBtn').addEventListener('click', () => {
+      state.calMonth += 1;
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear += 1; }
+      renderCalendar();
+    });
+    $('calDays').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-cal-date]');
+      if (!btn) return;
+      state.selectedDate = btn.dataset.calDate;
+      renderCalendar();
+      renderSelectedDateDetail();
+      if (state.devFilter === 'date') renderDevotions();
+    });
+
+    document.querySelectorAll('[data-dev-filter]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.devFilter = btn.dataset.devFilter;
+        document.querySelectorAll('[data-dev-filter]').forEach(b => b.classList.toggle('active', b === btn));
+        renderDevotions();
+      });
+    });
+    $('devSearch').addEventListener('input', renderDevotions);
+
+    function openDevotionModal(devObj, defaultDate) {
+      $('devModalTitle').textContent = devObj ? '묵상 나눔 수정' : '묵상 나눔 작성';
+      $('devEditId').value = devObj ? devObj.id : '';
+      $('devDate').value = devObj ? devObj.date : (defaultDate || getTodayStr());
+      if (devObj) {
+        $('devRef').value = devObj.chapterRef || '';
+      } else if (state.rankingMeta.lastBookId && BOOK_MAP[state.rankingMeta.lastBookId]) {
+        const b = BOOK_MAP[state.rankingMeta.lastBookId];
+        $('devRef').value = `${b.name} ${state.rankingMeta.lastChapter}${b.unit || '장'}`;
+      } else {
+        $('devRef').value = '';
+      }
+      $('devContent').value = devObj ? devObj.content : '';
+      $('devModal').classList.remove('hidden');
+    }
+
+    $('devForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const editId = $('devEditId').value;
+      const date = $('devDate').value || getTodayStr();
+      const chapterRef = $('devRef').value.trim();
+      const content = $('devContent').value.trim();
+      if (!content) return;
+
+      try {
+        if (editId) {
+          await updateDoc(doc(db, 'devotions', editId), {
+            date, chapterRef, content, updatedAt: serverTimestamp()
+          });
+          showToast('묵상을 수정했습니다.');
+        } else {
+          await addDoc(collection(db, 'devotions'), {
+            uid: state.profile.uid,
+            nickname: state.profile.nickname,
+            date, chapterRef, content,
+            amenUids: [],
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp()
+          });
+          showToast('묵상이 전체 공개로 등록되었습니다.');
+        }
+        $('devModal').classList.add('hidden');
+        if (state.activeTab !== 'devotion') switchTab('devotion');
+      } catch (err) {
+        console.error(err);
+        showToast('묵상 저장에 실패했습니다.');
+      }
+    });
+
+    $('devotionList').addEventListener('click', async (e) => {
+      const amenBtn = e.target.closest('[data-amen]');
+      if (amenBtn) {
+        const id = amenBtn.dataset.amen;
+        const dev = state.devotions.find(d => d.id === id);
+        if (!dev) return;
+        const liked = Array.isArray(dev.amenUids) && dev.amenUids.includes(state.profile.uid);
+        try {
+          await updateDoc(doc(db, 'devotions', id), {
+            amenUids: liked ? arrayRemove(state.profile.uid) : arrayUnion(state.profile.uid)
+          });
+        } catch (err) {
+          console.error(err);
+          showToast('아멘 처리에 실패했습니다.');
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-dev-edit]');
+      if (editBtn) {
+        const dev = state.devotions.find(d => d.id === editBtn.dataset.devEdit);
+        if (dev) openDevotionModal(dev);
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-dev-del]');
+      if (delBtn) {
+        if (!confirm('이 묵상 나눔을 삭제하시겠습니까?')) return;
+        try {
+          await deleteDoc(doc(db, 'devotions', delBtn.dataset.devDel));
+          showToast('묵상을 삭제했습니다.');
+        } catch (err) {
+          console.error(err);
+          showToast('삭제에 실패했습니다.');
+        }
+      }
+    });
+
+    $('settingsBtn').addEventListener('click', () => {
+      $('meRealName').textContent = state.profile.realName;
+      $('meNickname').textContent = state.profile.nickname;
+      $('meRole').textContent = roleLabel(state.profile.role);
+      $('settingsModal').classList.remove('hidden');
+    });
+
+    $('logoutBtn').addEventListener('click', async () => {
+      if (state.pendingSave) await flushSaveProgress();
+      clearSubscriptions();
+      $('settingsModal').classList.add('hidden');
+      await signOut(auth);
+      showToast('로그아웃되었습니다.');
+    });
+
+    document.querySelectorAll('[data-close]').forEach(btn => {
+      btn.addEventListener('click', () => $(btn.dataset.close).classList.add('hidden'));
+    });
+
+    $('refreshAdminBtn').addEventListener('click', loadAdminData);
+    $('adminSearch').addEventListener('input', renderAdmin);
+
+    $('saveCfgBtn').addEventListener('click', async () => {
+      if (!isStaff()) return;
+      try {
+        await setDoc(doc(db, 'config', 'app'), {
+          notice: $('cfgNotice').value.trim(),
+          periodStart: $('cfgStart').value || '2027-01-01',
+          periodEnd: $('cfgEnd').value || '2027-12-31',
+          updatedAt: serverTimestamp()
+        });
+        showToast('공지 및 기간 설정을 저장했습니다.');
+      } catch (err) {
+        console.error(err);
+        showToast('설정 저장에 실패했습니다.');
+      }
+    });
+
+    $('exportCsvBtn').addEventListener('click', () => {
+      if (!isStaff()) return;
+      const esc = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+      const header = ['순위', '실명', '닉네임', '권한', '총장수', '진행률(%)', '구약장수', '신약장수', '완독달성일시', '도달일시', '최근체크일시'];
+      const rows = state.adminMembers.map((m, idx) => [
+        idx + 1, m.realName, m.nickname, roleLabel(m.role),
+        m.totalRead, m.percent.toFixed(1), m.otRead, m.ntRead,
+        formatDateTime(m.completedAt), formatDateTime(m.reachedAt), formatDateTime(m.lastReadAt)
+      ].map(esc).join(','));
+      const csv = '\uFEFF' + [header.map(esc).join(','), ...rows].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `부게열주_성경읽기_집계_${getTodayStr()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      showToast('시상용 CSV 파일을 내려받았습니다.');
+    });
+
+    $('adminMemberList').addEventListener('click', async (e) => {
+      const roleBtn = e.target.closest('[data-adm-role]');
+      if (roleBtn) {
+        if (!isAdmin()) return;
+        const uid = roleBtn.dataset.admRole;
+        const target = state.adminMembers.find(m => m.uid === uid);
+        if (!target) return;
+        const nextRole = target.role === 'subadmin' ? 'member' : 'subadmin';
+        const label = nextRole === 'subadmin' ? '부관리자로 지정' : '부관리자 권한을 해제';
+        if (!confirm(`${target.realName}(${target.nickname})님을 ${label}하시겠습니까?`)) return;
+        try {
+          await updateDoc(doc(db, 'users_private', uid), { role: nextRole });
+          showToast('권한을 변경했습니다.');
+          loadAdminData();
+        } catch (err) {
+          console.error(err);
+          showToast('권한 변경에 실패했습니다.');
+        }
+        return;
+      }
+
+      const editBtn = e.target.closest('[data-adm-edit]');
+      if (editBtn) {
+        const uid = editBtn.dataset.admEdit;
+        const target = state.adminMembers.find(m => m.uid === uid);
+        if (!target) return;
+        try {
+          const [progSnap, rankSnap] = await Promise.all([
+            getDoc(doc(db, 'progress', uid)),
+            getDoc(doc(db, 'rankings', uid))
+          ]);
+          state.editingTarget = {
+            uid,
+            nickname: target.nickname,
+            realName: target.realName,
+            chapters: progSnap.exists() ? structuredClone(progSnap.data().chapters || {}) : {},
+            daily: progSnap.exists() ? structuredClone(progSnap.data().daily || {}) : {},
+            prevMeta: rankSnap.exists() ? rankSnap.data() : {}
+          };
+          $('editRecordTitle').textContent = `기록 보정 · ${target.realName} (${target.nickname})`;
+          $('adminBookSelect').innerHTML = BIBLE_BOOKS.map(b => `<option value="${b.id}">${escapeHtml(b.name)} (${b.ch}${b.unit || '장'})</option>`).join('');
+          renderAdminEditGrid();
+          $('editRecordModal').classList.remove('hidden');
+        } catch (err) {
+          console.error(err);
+          showToast('회원 기록을 불러오지 못했습니다.');
+        }
+        return;
+      }
+
+      const delBtn = e.target.closest('[data-adm-del]');
+      if (delBtn) {
+        if (!isAdmin()) return;
+        const uid = delBtn.dataset.admDel;
+        const target = state.adminMembers.find(m => m.uid === uid);
+        if (!target) return;
+        if (!confirm(`${target.realName}(${target.nickname})님의 읽기 기록과 명단을 삭제하시겠습니까?\n(로그인 계정 자체는 Firebase 콘솔 > Authentication에서 제거할 수 있습니다.)`)) return;
+        try {
+          const batch = writeBatch(db);
+          batch.delete(doc(db, 'rankings', uid));
+          batch.delete(doc(db, 'progress', uid));
+          batch.delete(doc(db, 'users_private', uid));
+          if (target.nickKey) batch.delete(doc(db, 'nicknames', target.nickKey));
+          await batch.commit();
+          showToast('명단과 기록을 삭제했습니다.');
+          loadAdminData();
+        } catch (err) {
+          console.error(err);
+          showToast('삭제에 실패했습니다.');
+        }
+      }
+    });
+
+    function renderAdminEditGrid() {
+      if (!state.editingTarget) return;
+      const bid = $('adminBookSelect').value;
+      const book = BOOK_MAP[bid];
+      const set = new Set(state.editingTarget.chapters[bid] || []);
+      $('adminChGrid').innerHTML = Array.from({ length: book.ch }, (_, idx) => {
+        const c = idx + 1;
+        return `<button type="button" class="ch-btn ${set.has(c) ? 'checked' : ''}" data-adm-ch="${c}">${c}</button>`;
+      }).join('');
+    }
+
+    $('adminBookSelect').addEventListener('change', renderAdminEditGrid);
+    $('adminChGrid').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-adm-ch]');
+      if (!btn || !state.editingTarget) return;
+      const bid = $('adminBookSelect').value;
+      const ch = Number(btn.dataset.admCh);
+      const set = new Set(state.editingTarget.chapters[bid] || []);
+      if (set.has(ch)) set.delete(ch);
+      else set.add(ch);
+      if (set.size > 0) state.editingTarget.chapters[bid] = Array.from(set).sort((a, b) => a - b);
+      else delete state.editingTarget.chapters[bid];
+      renderAdminEditGrid();
+    });
+
+    $('adminCheckAllBtn').addEventListener('click', () => {
+      if (!state.editingTarget) return;
+      const bid = $('adminBookSelect').value;
+      state.editingTarget.chapters[bid] = Array.from({ length: BOOK_MAP[bid].ch }, (_, i) => i + 1);
+      renderAdminEditGrid();
+    });
+
+    $('adminClearBookBtn').addEventListener('click', () => {
+      if (!state.editingTarget) return;
+      const bid = $('adminBookSelect').value;
+      delete state.editingTarget.chapters[bid];
+      renderAdminEditGrid();
+    });
+
+    $('adminSaveRecordBtn').addEventListener('click', async () => {
+      if (!state.editingTarget || !isStaff()) return;
+      const t = state.editingTarget;
+      const stats = calcStats(t.chapters);
+      const prevTotal = t.prevMeta?.totalRead || 0;
+      const nowIso = new Date().toISOString();
+      const completedAt = stats.totalRead >= TOTAL_ALL
+        ? (t.prevMeta?.completedAt || nowIso)
+        : null;
+      const reachedAt = stats.totalRead !== prevTotal
+        ? nowIso
+        : (t.prevMeta?.reachedAt || serverTimestamp());
+
+      try {
+        const batch = writeBatch(db);
+        batch.set(doc(db, 'progress', t.uid), {
+          chapters: t.chapters,
+          daily: t.daily,
+          updatedAt: serverTimestamp()
+        });
+        batch.set(doc(db, 'rankings', t.uid), {
+          uid: t.uid,
+          nickname: t.nickname,
+          totalRead: stats.totalRead,
+          otRead: stats.otRead,
+          ntRead: stats.ntRead,
+          percent: stats.percent,
+          completedAt,
+          reachedAt,
+          lastReadAt: t.prevMeta?.lastReadAt || null,
+          lastBookId: t.prevMeta?.lastBookId || null,
+          lastChapter: t.prevMeta?.lastChapter || null,
+          updatedAt: serverTimestamp()
+        });
+        await batch.commit();
+
+        if (t.uid === state.profile.uid) {
+          state.progress.chapters = structuredClone(t.chapters);
+          state.rankingMeta.completedAt = completedAt;
+          state.rankingMeta.reachedAt = reachedAt;
+          state.rankingMeta.totalRead = stats.totalRead;
+          renderSummary();
+          renderBooks();
+        }
+        $('editRecordModal').classList.add('hidden');
+        showToast('기록 보정이 저장되었습니다.');
+        loadAdminData();
+      } catch (err) {
+        console.error(err);
+        showToast('기록 보정 저장에 실패했습니다.');
+      }
+    });
+  </script>
+</body>
+</html>
